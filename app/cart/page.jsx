@@ -98,6 +98,43 @@ const Cart = () => {
   const taxes = (subtotal * .1)
   const total = taxes + subtotal;
 
+  const handleCheckout = async () => {
+  if (cartItems.length === 0) return alert("Cart is empty!");
+
+  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const taxes = subtotal * 0.1;
+  const total = subtotal + taxes;
+
+  const orderData = {
+    items: cartItems,
+    subtotal,
+    taxes,
+    total,
+  };
+
+  try {
+    const res = await fetch("http://localhost:5000/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(orderData),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert("Order placed successfully!");
+      setCartItems([]);
+      localStorage.removeItem("cart");
+    } else {
+      alert("Failed to place order: " + data.message);
+    }
+  } catch (error) {
+    console.error(error);
+    alert("Error placing order");
+  }
+};
+
+
   return (
     <div className="flex flex-col items-center min-h-screen pt-20">
       <h1 className="text-center text-4xl text-orange-600 font-bold mb-8 mt-8">
@@ -136,7 +173,13 @@ const Cart = () => {
             <p>Total: {total.toFixed(2)}</p>
           </div>
           <div>
-            <button className='bg-red-500 hover:bg-red-600 p-2 text-2xl mt-4 rounded-2xl'>Check Out</button>
+            <button
+              onClick={handleCheckout}
+              className="bg-red-500 hover:bg-red-600 p-2 text-2xl mt-4 rounded-2xl"
+            >
+              Check Out
+            </button>
+
           </div>
         </div>
       </div>
